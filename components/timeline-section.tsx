@@ -39,7 +39,7 @@ const workExperience = [
     role: "Fullstack Developer",
     company: "NTT DATA Services",
     location: "Argentina",
-    period: "08/2021 - 11/2023",
+    period: "08/2021 - 10/2023",
     description:
       "Gained experience in both frontend and backend, creating optimized interfaces for Movistar Empresas and Techint. Worked with REST APIs, SQL, and .NET. Participated in agile teams applying Scrum and collaborated with UI/UX designers to develop intuitive and scalable solutions.",
     skills: ["Frontend", "Backend", "REST APIs", "SQL", ".NET", "Scrum"],
