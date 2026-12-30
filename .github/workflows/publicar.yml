@@ -1,7 +1,8 @@
 name: Publicar el portfolio
 
 # Push a main: arma la imagen, la prueba, la sube a GHCR y la publica en el homelab.
-# Pull request: arma la imagen y la prueba. Sin secretos, y sin subir ni publicar nada.
+# Pull request: arma la imagen y la prueba, sin subir ni publicar nada. Si sale de este mismo repo,
+# además entra al servidor y mira que esté todo listo, sin cambiar nada. Los de afuera no reciben secretos.
 # A mano (Run workflow), con «version»: publica una versión ya armada, para volver atrás.
 #
 # El repo es público, así que los registros de estas corridas los puede leer cualquiera:
@@ -36,6 +37,72 @@ jobs:
           persist-credentials: false
       - run: docker build -t "$IMAGEN:prueba" .
       - run: bash infra/probar-imagen.sh "$IMAGEN:prueba"
+
+  conexion:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || 'docker/proyectos/portfolio-web' }}
+      WEB_PORT: ${{ vars.WEB_PORT || '3007' }}
+    steps:
+      - name: Revisar que estén los secretos del homelab
+        env:
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          faltan=""
+          for v in TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET SERVER_HOST SERVER_PORT SERVER_USERNAME SERVER_SSH_KEY; do
+            [ -n "${!v}" ] || faltan="$faltan $v"
+          done
+          [ -z "$faltan" ] || { echo "::error::Faltan secretos del repo:$faltan (ver infra/README.md)"; exit 1; }
+          case "$SERVER_SSH_KEY" in
+            -----BEGIN*) ;;
+            *) echo "::error::SERVER_SSH_KEY no es una clave privada completa (ver infra/README.md)"; exit 1 ;;
+          esac
+
+      - name: Entrar a la tailnet
+        uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          args: --accept-routes
+
+      - name: Mirar el servidor, sin cambiar nada
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: DEPLOY_DIR,WEB_PORT
+          script: |
+            set -eu
+            docker version >/dev/null 2>&1 || { echo "MAL: el usuario no puede usar Docker"; exit 1; }
+            docker compose version >/dev/null 2>&1 || { echo "MAL: falta docker compose"; exit 1; }
+            echo "BIEN: Docker"
+            # La carpeta se crea en la primera publicación: alcanza con poder escribir donde va
+            d="$DEPLOY_DIR"; while [ ! -d "$d" ]; do d=$(dirname "$d"); done
+            [ -w "$d" ] || { echo "MAL: no se puede escribir en la carpeta de publicación"; exit 1; }
+            echo "BIEN: carpeta de publicación"
+            ocupa=$(docker ps --filter "publish=$WEB_PORT" --format '{{.Names}}')
+            case "$ocupa" in
+              ""|portfolio-nextjs|portfolio-web-*) echo "BIEN: puerto del sitio" ;;
+              *) echo "MAL: el puerto del sitio lo usa otro contenedor"; exit 1 ;;
+            esac
+            npm=$(docker ps --format '{{.Names}} {{.Image}}' | grep nginx-proxy-manager | head -n1 | cut -d' ' -f1 || true)
+            if [ -n "$npm" ] && docker exec "$npm" grep -rqs portfolio-nextjs /data/nginx/proxy_host; then
+              echo "MAL: el proxy apunta al contenedor viejo por nombre (ver infra/README.md, paso 4)"; exit 1
+            elif [ -n "$npm" ] && docker exec "$npm" grep -rqsE "port +$WEB_PORT;" /data/nginx/proxy_host; then
+              echo "BIEN: el proxy apunta al puerto del sitio"
+            else
+              echo "REVISAR: no encontré el sitio en Nginx Proxy Manager; puede estar en el túnel"
+            fi
 
   imagen:
     if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !inputs.version }}

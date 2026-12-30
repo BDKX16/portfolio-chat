@@ -11,12 +11,7 @@ lugar. No lo borra: queda apagado y sin reinicio automático.
 
 ## Preparar todo (una sola vez, antes de mergear)
 
-### 1. Mirar el destino en Nginx Proxy Manager o en el túnel
-
-Tiene que apuntar a la IP del servidor y el `3007`. Si apunta a `portfolio-nextjs` por nombre, cambialo, porque ese
-contenedor se apaga.
-
-### 2. Clave de SSH para el deploy
+### 1. Clave de SSH para el deploy
 
 En el servidor, con el usuario que va a publicar:
 
@@ -29,7 +24,7 @@ cat ~/.ssh/portfolio_deploy
 Lo último que imprime es la clave privada: va entera en el secreto `SERVER_SSH_KEY`, con las líneas `BEGIN` y `END`.
 Después de pegarla, borrala del servidor: `rm ~/.ssh/portfolio_deploy`.
 
-### 3. Secretos del repo
+### 2. Secretos del repo
 
 En GitHub: *Settings → Secrets and variables → Actions → Secrets*. Los seis son obligatorios.
 
@@ -38,14 +33,25 @@ En GitHub: *Settings → Secrets and variables → Actions → Secrets*. Los sei
 | `SERVER_HOST` | el mismo que en el panel de Confi |
 | `SERVER_PORT` | el puerto de SSH, el mismo que en el panel de Confi |
 | `SERVER_USERNAME` | el usuario del servidor |
-| `SERVER_SSH_KEY` | la clave privada del paso 2 |
+| `SERVER_SSH_KEY` | la clave privada del paso 1 |
 | `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` | cliente OAuth de Tailscale con permiso `auth_keys` y tag `tag:ci`; sirve el que ya usás si lo guardaste, y si no, se crea otro igual |
 
 Opcionales, en la pestaña *Variables*: `WEB_PORT` (por defecto 3007) y `DEPLOY_DIR` (por defecto
 `docker/proyectos/portfolio-web`, dentro de la carpeta del usuario). `DEPLOY_DIR` no puede ser la carpeta donde está
 clonado este repo, porque ahí ya hay otro `docker-compose.yml`.
 
-### 4. Publicar
+### 3. Probar la conexión
+
+En el PR, el trabajo `conexion` entra al servidor y mira que esté todo listo, sin cambiar nada: Docker, la carpeta, el
+puerto y el proxy. Antes de cargar los secretos falla y dice cuáles faltan. Después de cargarlos, abrilo y tocá
+*Re-run jobs*.
+
+### 4. Mirar el destino en Nginx Proxy Manager o en el túnel
+
+Tiene que apuntar a la IP del servidor y el `3007`. Si apunta a `portfolio-nextjs` por nombre, cambialo, porque ese
+contenedor se apaga.
+
+### 5. Publicar
 
 Mergeá el PR. Si falta un secreto, se corta antes de tocar el servidor y el error dice cuál. Cargalo y reintentá con
 *Actions → Publicar el portfolio → Run workflow*, en `main` y con el campo vacío.
@@ -73,7 +79,7 @@ contenedores apagados.
 - **Registros:** los de cada publicación los puede leer cualquiera. El script no imprime direcciones ni la lista de
   contenedores; si lo cambiás, mantené eso.
 - **Runner propio:** no conectes uno. Un pull request ajeno podría ejecutar código en tu servidor.
-- **Pull requests:** solo arman y prueban la imagen, sin secretos. No cambies `pull_request` por `pull_request_target`.
+- **Pull requests:** los de afuera solo arman y prueban la imagen, sin secretos. No cambies `pull_request` por `pull_request_target`.
 - **Imagen:** no lleva claves. Si volvés a prender el chat, `NEXT_PUBLIC_N8N_WEBHOOK` queda a la vista de cualquiera que
   abra el sitio, porque todo lo que empieza con `NEXT_PUBLIC_` viaja al navegador. Además hay que pasarla al armar la
   imagen, y hoy el `Dockerfile` no la recibe.
