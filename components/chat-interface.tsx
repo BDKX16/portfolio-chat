@@ -13,7 +13,7 @@ import axios from "axios";
 // Updated profile data based on CV
 const profileData = {
   name: "Xavier Galarreta",
-  title: "Software Developer",
+  title: "Senior Software Developer",
   skills: [
     ".NET Core",
     "ASP.NET MVC",
@@ -32,8 +32,8 @@ const profileData = {
   experience: [
     {
       company: "Softtek",
-      role: "Software Developer",
-      period: "12/2023-Present",
+      role: "Senior Software Developer",
+      period: "12/2023-Present, senior since 12/2026",
       description:
         "Development and maintenance of applications in .NET Core. Use of technologies like LINQ, NHibernate, and Vue, integrating APIs such as Arca (ex AFIP) and Mercado Pago. Implementation of Clean Architecture and development best practices.",
     },
@@ -49,14 +49,14 @@ const profileData = {
     {
       institution: "Universidad Tecnológica Nacional (UTN)",
       degree: "Associate Degree in Programming & Information Systems",
-      year: "2 pending finals",
+      year: "completed 12/2026",
     },
   ],
   projects: [
     {
       name: "Confi Plant",
       description:
-        "IoT software for greenhouse automation using MQTT, with a cloud platform and multiple frontends.",
+        "Real-time platform to monitor and automate equipment using ESP32 and MQTT, with a cloud platform and multiple frontends.",
       technologies: "Node.js, React, React Native, MQTT, MongoDB, Docker",
     },
   ],
@@ -109,7 +109,7 @@ function generateResponse(message: string): string {
       const project = profileData.projects[0];
       return `Confi Plant: ${project.description} Technologies used: ${project.technologies}`;
     }
-    return "You can see my projects in the section below. My highlighted project is Confi Plant, an IoT software for greenhouse automation.";
+    return "You can see my projects in the section below. My highlighted project is Confi Plant, a real-time platform to monitor and automate equipment.";
   }
 
   if (

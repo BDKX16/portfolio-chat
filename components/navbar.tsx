@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CHAT_ENABLED } from "@/lib/site-config";
 
 const navLinks = [
-  { href: "#chat", label: "Chat" },
+  ...(CHAT_ENABLED ? [{ href: "#chat", label: "Chat" }] : []),
   { href: "#skills", label: "Skills" },
   { href: "#timeline", label: "Timeline" },
   { href: "#testimonials", label: "Testimonials" },

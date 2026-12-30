@@ -20,9 +20,97 @@ import {
 import RevealAnimation from "./reveal-animation";
 import GlowCard from "./glow-card";
 import MouseParallax from "./mouse-parallax";
+import { CHAT_ENABLED } from "@/lib/site-config";
 
 // Project data based on CV
 const projects = [
+  {
+    id: 3,
+    title: "CONFI",
+    featured: true,
+    description:
+      "My own product: a real-time platform to monitor and automate equipment, from the ESP32 device to the web panel. The new UX answers three questions at a glance: is everything fine, what is the system doing, and what needs me. Designed for growing spaces and industrial ovens.",
+    detailedDescription:
+      "CONFI connects ESP32 devices, with their own C++ firmware, to a cloud platform over MQTT. Readings reach a Node.js API and a React panel live, and Node-RED runs the automation rules. The new UX is organized around the space each person takes care of instead of the device: readings are explained in plain words next to their ideal range, what needs attention comes first, and every use has its own view. Growing spaces show climate, light and irrigation. Ovens show the live temperature and its curve.",
+    image: "/Confi-panel-simple.jpg",
+    images: [
+      "/Confi-panel-simple.jpg",
+      "/Confi-panel-avanzado.jpg",
+      "/Confi-elegir-panel.jpg",
+    ],
+    captions: [
+      "Simple grow panel. UX design with sample data, in development.",
+      "Advanced grow panel. UX design with sample data, in development.",
+      "Guided setup: let Confi run it, or run it yourself. UX design with sample data, in development.",
+    ],
+    period: "05/2022 - Present",
+    tags: [
+      "React",
+      "Node.js",
+      "MQTT",
+      "WebSockets",
+      "ESP32",
+      "C++",
+      "Node-RED",
+      "MongoDB",
+      "Docker",
+      "shadcn/ui",
+    ],
+    demoUrl: "https://confiplant.cloud",
+    features: [
+      "Live readings over MQTT, shown next to their ideal range",
+      "Home screen that puts first what needs attention",
+      "Dedicated views for growing spaces and ovens",
+      "Lights, fans and pumps on schedules, cycles or PID control",
+      "Automation rules with Node-RED",
+      "Alerts and historical charts",
+      "In development: guided setup, and a simple or an advanced grow panel to choose from",
+    ],
+    challenges: [
+      "Turning raw telemetry into something anyone understands at a glance",
+      "Telling a lost connection apart from a failed sensor or an out-of-range reading",
+      "Handling large volumes of sensor data",
+      "Ensuring system reliability for critical operations",
+    ],
+  },
+  {
+    id: 12,
+    title: "DeMontaña",
+    description:
+      "Marketplace de alquiler de equipo de montaña en El Chaltén, desarrollado de punta a punta. El viajero arma su mochila, ve quién tiene todo libre en sus fechas y reserva al instante, con Mercado Pago o en efectivo.",
+    detailedDescription:
+      "DeMontaña conecta a viajeros con tiendas y vecinos que alquilan su equipo de escalada, trekking, alta montaña y camping. En lugar de recorrer un catálogo, el viajero toca lo que le falta y la plataforma le muestra quién lo tiene libre en sus fechas, para retirar todo en un solo lugar. Incluye reserva inmediata, pagos con Mercado Pago, chat en tiempo real entre viajero y propietario, y paneles propios para propietarios y administración. Es un monorepo en TypeScript con API en Fastify y web en React, y cada cambio se publica solo con GitHub Actions y Docker.",
+    image: "/DeMontana1.jpg",
+    images: ["/DeMontana1.jpg", "/DeMontana2.jpg", "/DeMontana3.jpg"],
+    period: "11/2026 - Present",
+    tags: [
+      "React",
+      "TypeScript",
+      "Fastify",
+      "Socket.IO",
+      "MongoDB",
+      "Mercado Pago",
+      "Tailwind CSS",
+      "Docker",
+      "GitHub Actions",
+    ],
+    demoUrl: "https://demontana.com.ar",
+    features: [
+      "Búsqueda por fechas, con talles y stock disponibles",
+      "Reserva inmediata, por día o por hora",
+      "Pagos con Mercado Pago o en efectivo",
+      "Chat en tiempo real entre viajero y propietario",
+      "Paneles para propietarios y administración",
+      "Interfaz en español e inglés, pensada primero para el celular",
+      "Publicación automática con GitHub Actions y Docker",
+    ],
+    challenges: [
+      "Disponibilidad por fecha, talle y cantidad sin reservas superpuestas",
+      "Reserva retenida mientras se completa el pago",
+      "Una misma plataforma para viajeros, propietarios y administración",
+      "Etiquetas para buscadores propias de cada página",
+    ],
+  },
   {
     id: 1,
     title: "E-Bike Telemetry Platform",
@@ -110,51 +198,6 @@ const projects = [
       "Sincronización de efectos visuales y auditivos",
       "Implementación de parallax sin afectar UX en móviles",
       "Balance entre estética inmersiva y tiempos de carga",
-    ],
-  },
-  {
-    id: 3,
-    title: "CONFI",
-    description:
-      "IoT software for Microgreens Crop Automation, also adaptable for use in various industrial fields. Implemented MQTT for efficient device communication with a cloud platform featuring database integration and multiple frontends.",
-    detailedDescription:
-      "CONFI is an comprehensive IoT platform designed for microgreens automation and industrial monitoring. The system connects multiple sensors and actuators through MQTT protocol, providing real-time monitoring and automated control of environmental conditions. Features include temperature control, humidity monitoring, irrigation systems, and comprehensive analytics dashboard.",
-    image: "/WebDash0.jpg",
-    images: [
-      "/WebDash1.jpg",
-      "/WebDash2.jpg",
-      "/WebDash2-1.jpg",
-      "/WebDash3.jpg",
-      "/WebDash4.jpg",
-      "/WebDash5.jpg",
-      "/WebDashTemp.jpg",
-    ],
-    period: "05/2022 - Present",
-    tags: [
-      "Node.js",
-      "React",
-      "MQTT",
-      "WebSockets",
-      "MongoDB",
-      "Node-RED",
-      "Docker",
-      "SSL",
-      "shadcn/ui",
-    ],
-    demoUrl: "https://confiplant.cloud",
-    githubUrl: "https://github.com/BDKX16/react-admin-2",
-    features: [
-      "Real-time sensor data monitoring",
-      "Automated irrigation and climate control",
-      "Historical data analysis and reporting",
-      "Alert system for critical conditions",
-      "Multi-device support and remote access",
-      "Customizable dashboard and widgets",
-    ],
-    challenges: [
-      "Handling large volumes of sensor data",
-      "Ensuring system reliability for critical operations",
-      "Implementing efficient MQTT communication",
     ],
   },
   {
@@ -437,7 +480,10 @@ const projects = [
     description:
       "Personal portfolio website built with Next.js and Tailwind CSS showcasing my skills, experience, and projects with smooth animations and responsive design.",
     detailedDescription:
-      "A modern, interactive portfolio website featuring smooth animations, responsive design, and an AI-powered chat assistant. The site showcases my professional experience, skills, and projects with an elegant user interface. Built with Next.js, it includes integration with OpenAI for the chat functionality and uses Framer Motion for animations.",
+      "A modern, interactive portfolio website featuring smooth animations and responsive design. The site showcases my professional experience, skills, and projects with an elegant user interface. Built with Next.js, it uses Framer Motion for animations." +
+      (CHAT_ENABLED
+        ? " It also includes an AI-powered chat assistant, integrated with OpenAI."
+        : ""),
     image: "/Portfolio.jpg",
     images: ["/Portfolio.jpg"],
     period: "04/2025 - Present",
@@ -454,7 +500,7 @@ const projects = [
     githubUrl: "https://github.com/BDKX16/portfolio-chat",
     features: [
       "Responsive and modern design",
-      "AI-powered chat assistant",
+      ...(CHAT_ENABLED ? ["AI-powered chat assistant"] : []),
       "Smooth animations and transitions",
       "Project showcase with detailed views",
       "Skills visualization",
@@ -471,7 +517,7 @@ const projects = [
 export default function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [visibleProjects, setVisibleProjects] = useState(4);
+  const [visibleProjects, setVisibleProjects] = useState(5);
 
   const openProjectModal = (project) => {
     setSelectedProject(project);
@@ -519,11 +565,15 @@ export default function ProjectsSection() {
             <GlowCard>
               <div
                 className={`flex flex-col ${
-                  index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
-                } gap-8 bg-card rounded-xl overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]`}
+                  project.featured
+                    ? "gap-0"
+                    : index % 2 === 0
+                    ? "gap-8 md:flex-row"
+                    : "gap-8 md:flex-row-reverse"
+                } bg-card rounded-xl overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]`}
                 onClick={() => openProjectModal(project)}
               >
-                <div className="flex-1">
+                <div className={project.featured ? "w-full" : "flex-1"}>
                   <div className="h-full">
                     {project.isVideo ? (
                       <video
@@ -543,13 +593,20 @@ export default function ProjectsSection() {
                       <img
                         src={project.image || "/placeholder.svg"}
                         alt={project.title}
-                        className="h-full w-full object-cover"
+                        className={
+                          project.featured
+                            ? "aspect-[16/10] w-full object-cover object-top"
+                            : "h-full w-full object-cover"
+                        }
                       />
                     )}
                   </div>
                 </div>
 
                 <div className="flex-1 flex flex-col justify-center p-8 text-card-foreground">
+                  {project.featured && (
+                    <Badge className="mb-3 self-start">Featured project</Badge>
+                  )}
                   <h3 className="text-2xl font-bold text-primary mb-2">
                     {project.title}
                   </h3>
@@ -718,6 +775,12 @@ export default function ProjectsSection() {
                       />
                     )}
                   </div>
+
+                  {selectedProject.captions?.[currentImageIndex] && (
+                    <p className="mt-3 text-center text-sm text-foreground/70">
+                      {selectedProject.captions[currentImageIndex]}
+                    </p>
+                  )}
 
                   {selectedProject.images.length > 1 && (
                     <>

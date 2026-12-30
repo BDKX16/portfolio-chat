@@ -6,11 +6,21 @@ import { Briefcase, GraduationCap, Calendar, Award } from "lucide-react";
 // Work experience data
 const workExperience = [
   {
+    id: 3,
+    role: "Senior Software Developer",
+    company: "Softtek",
+    location: "Argentina",
+    period: "12/2026 - Present",
+    description:
+      "Consultant for YPF, building real-time web applications in React and .NET. I review the team's code and work directly with the client to understand what they need and propose solutions.",
+    skills: ["React", ".NET", "Real-time apps", "Code review"],
+  },
+  {
     id: 1,
     role: "Software Developer",
     company: "Softtek",
     location: "Argentina",
-    period: "12/2023 - Present",
+    period: "12/2023 - 11/2026",
     description:
       "Development and maintenance of applications in .NET Core and React for enterprise clients including YPF. Use of technologies like LINQ, NHibernate, and Vue, integrating APIs such as Arca (ex AFIP) and Mercado Pago. Implementation of Clean Architecture and development best practices. Integration of REST and SOAP APIs and optimization of queries in SQL Server databases.",
     skills: [
@@ -43,7 +53,7 @@ const education = [
     degree: "Associate Degree in Programming & Information Systems",
     institution: "Universidad Tecnológica Nacional (UTN)",
     location: "Argentina",
-    period: "2 pending finals",
+    period: "Completed 12/2026",
     description:
       "Specialized coursework in programming and information systems development.",
   },

@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Xavier Galarreta | Full Stack Developer | React, .NET, Vue Developer",
   description:
-    "Portfolio profesional de Xavier Galarreta, Full Stack Developer especializado en React, .NET y Vue con 3+ años de experiencia. Proyectos de desarrollo web, clean architecture y microservicios.",
+    "Portfolio profesional de Xavier Galarreta, Full Stack Developer especializado en React, .NET y Vue con 5+ años de experiencia. Proyectos de desarrollo web, clean architecture y microservicios.",
   generator: "Next.js",
   keywords: [
     "Xavier Galarreta",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     title:
       "Xavier Galarreta | Full Stack Developer | React, .NET, Vue Developer",
     description:
-      "Portfolio profesional de Xavier Galarreta, Full Stack Developer especializado en React, .NET y Vue con 3+ años de experiencia. Proyectos de desarrollo web, clean architecture y microservicios.",
+      "Portfolio profesional de Xavier Galarreta, Full Stack Developer especializado en React, .NET y Vue con 5+ años de experiencia. Proyectos de desarrollo web, clean architecture y microservicios.",
     siteName: "Portfolio de Xavier Galarreta",
     images: [
       {
@@ -102,13 +102,13 @@ export default function RootLayout({
                 "https://github.com/BDKX16",
                 "https://www.instagram.com/xavi.galarreta/",
               ],
-              jobTitle: "Full Stack Developer",
+              jobTitle: "Senior Full Stack Developer",
               worksFor: {
                 "@type": "Organization",
-                name: "Freelance",
+                name: "Softtek",
               },
               description:
-                "Full Stack Developer con más de 3 años de experiencia especializado en React, .NET y Vue. Experto en clean architecture, microservicios y metodologías ágiles.",
+                "Full Stack Developer con más de 5 años de experiencia especializado en React, .NET y Vue. Experto en clean architecture, microservicios y metodologías ágiles.",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Mar del Plata",

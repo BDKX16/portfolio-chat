@@ -24,7 +24,7 @@ const testimonials: Testimonial[] = [
     position: "Tech Lead",
     company: "Softtek",
     content:
-      "Xavier es un desarrollador que fue creciendo mucho dentro del equipo. Mostró iniciativa, aportando ideas nuevas y siempre buscó mejorar. Gracias a su esfuerzo y dedicación dio un salto de senority, adaptándose con facilidad a la magnitud y los desafíos de la empresa. Esto recién comienza Xavi!",
+      "Xavier es un desarrollador que fue creciendo mucho dentro del equipo. Mostró iniciativa, aportando ideas nuevas y siempre buscó mejorar. Gracias a su esfuerzo y dedicación dio un salto de seniority, adaptándose con facilidad a la magnitud y los desafíos de la empresa. Esto recién comienza Xavi!",
     rating: 0,
     linkedIn: "https://linkedin.com/in/franco-caldarola",
   },

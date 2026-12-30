@@ -11,6 +11,8 @@ import Navbar from "@/components/navbar";
 import TechSlider from "@/components/tech-slider";
 import CompanySlider from "@/components/company-slider";
 import TestimonialsSection from "@/components/testimonials-section";
+import { CHAT_ENABLED } from "@/lib/site-config";
+
 export default function Home() {
   return (
     <>
@@ -23,7 +25,7 @@ export default function Home() {
         <Navbar />
 
         {/* Hero Section with Gradient Background */}
-        <section id="chat" className="text-accent py-20 relative">
+        <section id="home" className="text-accent py-20 relative">
           <div className="container relative">
             <div className="max-w-3xl mx-auto text-center relative">
               <RevealAnimation direction="up" delay={0.1}>
@@ -40,8 +42,8 @@ export default function Home() {
 
               <RevealAnimation direction="up" delay={0.2}>
                 <h1 className="text-xl mb-8 " itemProp="description">
-                  Full Stack Developer specialized en React, .NET y Architecture
-                  Design
+                  Senior Full Stack Developer specialized in React, .NET and
+                  Architecture Design
                 </h1>
               </RevealAnimation>
 
@@ -85,20 +87,23 @@ export default function Home() {
               </RevealAnimation>
             </div>
 
-            <div
-              className="mx-auto mt-8 max-w-[800px] relative"
-              style={{ zIndex: 10 }}
-            >
-              <RevealAnimation direction="up" delay={0.2} width="100%">
-                <Suspense
-                  fallback={
-                    <div className="h-[500px] rounded-lg border border-border animate-pulse" />
-                  }
-                >
-                  <ChatInterface />
-                </Suspense>
-              </RevealAnimation>
-            </div>
+            {CHAT_ENABLED && (
+              <div
+                id="chat"
+                className="mx-auto mt-8 max-w-[800px] relative"
+                style={{ zIndex: 10 }}
+              >
+                <RevealAnimation direction="up" delay={0.2} width="100%">
+                  <Suspense
+                    fallback={
+                      <div className="h-[500px] rounded-lg border border-border animate-pulse" />
+                    }
+                  >
+                    <ChatInterface />
+                  </Suspense>
+                </RevealAnimation>
+              </div>
+            )}
           </div>
         </section>
 
@@ -155,7 +160,7 @@ export default function Home() {
                   className="max-w-[750px] text-lg text-muted-foreground sm:text-xl"
                   itemProp="description"
                 >
-                  Technologies I exel at: React, Vue, .NET, JavaScript,
+                  Technologies I excel at: React, Vue, .NET, JavaScript,
                   TypeScript, C#, and more
                 </p>
               </RevealAnimation>
@@ -245,7 +250,7 @@ export default function Home() {
                       <div className="flex flex-col md:flex-row gap-8 items-center">
                         <div className="flex-1">
                           <p className="mb-6">
-                            I´m a full stack developer with over 4 years of
+                            I'm a full stack developer with over 5 years of
                             experience, specializing in .NET and frontend
                             technologies such as React and Vue. I have a passion
                             for creating efficient and scalable applications

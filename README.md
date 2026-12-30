@@ -54,6 +54,8 @@ The AI has been trained with specific information about my work and skills to pr
    NEXT_PUBLIC_N8N_WEBHOOK=your-n8n-ia-agent-workflow-url
    ```
 
+   The chat is currently switched off with `CHAT_ENABLED` in `lib/site-config.ts`. Set it to `true` to show it again.
+
 4. Run the development server:
 
    ```bash
