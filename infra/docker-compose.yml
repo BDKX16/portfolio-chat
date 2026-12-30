@@ -1,0 +1,22 @@
+# Portfolio en el homelab. La imagen la arma GitHub Actions y la publica en GHCR;
+# el job de deploy copia esta carpeta al servidor y corre publicar.sh.
+# IMAGE_TAG y WEB_PORT salen del .env que publicar.sh escribe al lado de este archivo.
+name: portfolio-web
+
+services:
+  web:
+    image: ${WEB_IMAGE:-ghcr.io/bdkx16/portfolio}:${IMAGE_TAG:?corré publicar.sh}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-3007}:3000"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    labels:
+      # Watchtower corre en el servidor: que no actualice ni reinicie el sitio por su cuenta
+      com.centurylinklabs.watchtower.enable: "false"
