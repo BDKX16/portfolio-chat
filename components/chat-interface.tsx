@@ -40,7 +40,7 @@ const profileData = {
     {
       company: "NTT DATA Services",
       role: "Fullstack Developer",
-      period: "08/2021-11/2023",
+      period: "08/2021-10/2023",
       description:
         "Gained experience in both frontend and backend, creating optimized interfaces for Movistar Empresas and Techint. Worked with REST APIs, SQL, and .NET.",
     },
