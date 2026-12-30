@@ -1,0 +1,212 @@
+name: Publicar el portfolio
+
+# Push a main: arma la imagen, la prueba, la sube a GHCR y la publica en el homelab.
+# Pull request: arma la imagen y la prueba, sin subir ni publicar nada. Si sale de este mismo repo,
+# además entra al servidor y mira que esté todo listo, sin cambiar nada. Los de afuera no reciben secretos.
+# A mano (Run workflow), con «version»: publica una versión ya armada, para volver atrás.
+#
+# El repo es público, así que los registros de estas corridas los puede leer cualquiera:
+#  - Corre en máquinas de GitHub. No conectar un runner propio: un PR ajeno podría ejecutar código en el servidor.
+#  - No cambiar pull_request por pull_request_target: le daría los secretos a código de otros.
+#  - No imprimir datos del servidor (contenedores, direcciones, carpetas).
+#  - Las acciones van fijadas a un commit, porque algunas reciben la clave del servidor.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Vacío: publica main. «anterior»: la versión de antes. «viejo»: el sitio de antes de este sistema. O un commit ya publicado."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  IMAGEN: ghcr.io/bdkx16/portfolio
+
+jobs:
+  probar:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: docker build -t "$IMAGEN:prueba" .
+      - run: bash infra/probar-imagen.sh "$IMAGEN:prueba"
+
+  conexion:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || 'docker/proyectos/portfolio-web' }}
+      WEB_PORT: ${{ vars.WEB_PORT || '9008' }}
+    steps:
+      - name: Revisar que estén los secretos del homelab
+        env:
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          faltan=""
+          for v in TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET SERVER_HOST SERVER_PORT SERVER_USERNAME SERVER_SSH_KEY; do
+            [ -n "${!v}" ] || faltan="$faltan $v"
+          done
+          [ -z "$faltan" ] || { echo "::error::Faltan secretos del repo:$faltan (ver infra/README.md)"; exit 1; }
+          case "$SERVER_SSH_KEY" in
+            -----BEGIN*) ;;
+            *) echo "::error::SERVER_SSH_KEY no es una clave privada completa (ver infra/README.md)"; exit 1 ;;
+          esac
+
+      - name: Entrar a la tailnet
+        uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          args: --accept-routes
+
+      - name: Mirar el servidor, sin cambiar nada
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: DEPLOY_DIR,WEB_PORT
+          script: |
+            set -eu
+            docker version >/dev/null 2>&1 || { echo "MAL: el usuario no puede usar Docker"; exit 1; }
+            docker compose version >/dev/null 2>&1 || { echo "MAL: falta docker compose"; exit 1; }
+            echo "BIEN: Docker"
+            # La carpeta se crea en la primera publicación: alcanza con poder escribir donde va
+            d="$DEPLOY_DIR"; while [ ! -d "$d" ]; do d=$(dirname "$d"); done
+            [ -w "$d" ] || { echo "MAL: no se puede escribir en la carpeta de publicación"; exit 1; }
+            echo "BIEN: carpeta de publicación"
+            ocupa=$(docker ps --filter "publish=$WEB_PORT" --format '{{.Names}}')
+            case "$ocupa" in
+              ""|portfolio-nextjs|portfolio-web-*) echo "BIEN: puerto del sitio" ;;
+              *) echo "MAL: el puerto del sitio lo usa otro contenedor"; exit 1 ;;
+            esac
+            if [ "$(docker inspect -f '{{.State.Running}}' portfolio-nextjs 2>/dev/null || true)" = true ] && [ "$ocupa" != portfolio-nextjs ]; then
+              echo "MAL: el sitio de hoy usa otro puerto; cargalo en la variable WEB_PORT"; exit 1
+            fi
+            npm=$(docker ps --format '{{.Names}} {{.Image}}' | grep nginx-proxy-manager | head -n1 | cut -d' ' -f1 || true)
+            if [ -n "$npm" ] && docker exec "$npm" grep -rqs portfolio-nextjs /data/nginx/proxy_host; then
+              echo "MAL: el proxy apunta al contenedor viejo por nombre (ver infra/README.md, paso 4)"; exit 1
+            elif [ -n "$npm" ] && docker exec "$npm" grep -rqsE "port +$WEB_PORT;" /data/nginx/proxy_host; then
+              echo "BIEN: el proxy apunta al puerto del sitio"
+            else
+              echo "REVISAR: no encontré el sitio en Nginx Proxy Manager; puede estar en el túnel"
+            fi
+
+  imagen:
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !inputs.version }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: docker build -t "$IMAGEN:$GITHUB_SHA" -t "$IMAGEN:latest" .
+      - run: bash infra/probar-imagen.sh "$IMAGEN:$GITHUB_SHA"
+      - name: Subir la imagen
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push -q "$IMAGEN:$GITHUB_SHA"
+          docker push -q "$IMAGEN:latest"
+
+  deploy:
+    # El servidor está detrás de Tailscale: la máquina de GitHub entra a la tailnet con una clave
+    # efímera (tag:ci), copia infra/ y corre publicar.sh por SSH.
+    needs: imagen
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && (needs.imagen.result == 'success' || (inputs.version != '' && needs.imagen.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: publicar-portfolio
+      cancel-in-progress: false
+    env:
+      # Relativa a la carpeta del usuario que publica
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || 'docker/proyectos/portfolio-web' }}
+    steps:
+      - name: Revisar que estén los secretos del homelab
+        env:
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          faltan=""
+          for v in TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET SERVER_HOST SERVER_PORT SERVER_USERNAME SERVER_SSH_KEY; do
+            [ -n "${!v}" ] || faltan="$faltan $v"
+          done
+          [ -z "$faltan" ] || { echo "::error::Faltan secretos del repo:$faltan (ver infra/README.md)"; exit 1; }
+          case "$SERVER_SSH_KEY" in
+            -----BEGIN*) ;;
+            *) echo "::error::SERVER_SSH_KEY no es una clave privada completa (ver infra/README.md)"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Entrar a la tailnet
+        uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          args: --accept-routes
+
+      - name: Copiar infra/ al servidor
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: infra/docker-compose.yml,infra/publicar.sh
+          target: ${{ env.DEPLOY_DIR }}
+          strip_components: 1
+
+      - name: Publicar
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        env:
+          VERSION: ${{ inputs.version || github.sha }}
+          WEB_PORT: ${{ vars.WEB_PORT }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: VERSION,WEB_PORT,GHCR_USER,GHCR_TOKEN,DEPLOY_DIR
+          script: |
+            set -eu
+            cd "$DEPLOY_DIR"
+            # Login a GHCR aislado en esta carpeta, para no tocar el de los otros servicios del servidor
+            export DOCKER_CONFIG="$PWD/.docker"
+            mkdir -p "$DOCKER_CONFIG"
+            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null 2>&1
+            export WEB_PORT
+            bash publicar.sh "$VERSION"
