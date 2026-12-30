@@ -44,7 +44,7 @@ jobs:
     permissions: {}
     env:
       DEPLOY_DIR: ${{ vars.DEPLOY_DIR || 'docker/proyectos/portfolio-web' }}
-      WEB_PORT: ${{ vars.WEB_PORT || '3007' }}
+      WEB_PORT: ${{ vars.WEB_PORT || '9008' }}
     steps:
       - name: Revisar que estén los secretos del homelab
         env:
@@ -95,6 +95,9 @@ jobs:
               ""|portfolio-nextjs|portfolio-web-*) echo "BIEN: puerto del sitio" ;;
               *) echo "MAL: el puerto del sitio lo usa otro contenedor"; exit 1 ;;
             esac
+            if [ "$(docker inspect -f '{{.State.Running}}' portfolio-nextjs 2>/dev/null || true)" = true ] && [ "$ocupa" != portfolio-nextjs ]; then
+              echo "MAL: el sitio de hoy usa otro puerto; cargalo en la variable WEB_PORT"; exit 1
+            fi
             npm=$(docker ps --format '{{.Names}} {{.Image}}' | grep nginx-proxy-manager | head -n1 | cut -d' ' -f1 || true)
             if [ -n "$npm" ] && docker exec "$npm" grep -rqs portfolio-nextjs /data/nginx/proxy_host; then
               echo "MAL: el proxy apunta al contenedor viejo por nombre (ver infra/README.md, paso 4)"; exit 1

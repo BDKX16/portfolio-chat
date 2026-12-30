@@ -6,7 +6,8 @@ sube a GHCR (`ghcr.io/bdkx16/portfolio`), entra a la tailnet y corre `publicar.s
 `publicar.sh` baja la imagen nueva y la prueba en un contenedor aparte, con el sitio actual andando. Recién si responde
 bien lo reemplaza (un corte de segundos), y si el reemplazo falla vuelve solo a lo que estaba.
 
-El sitio sigue en el puerto **3007**. La primera publicación frena el contenedor viejo (`portfolio-nextjs`) y ocupa su
+El sitio sigue en el puerto **9008**, el que ya usa en el servidor (el `docker-compose.yml` del repo dice 3007, pero ahí
+está cambiado). La primera publicación frena el contenedor viejo (`portfolio-nextjs`) y ocupa su
 lugar. No lo borra: queda apagado y sin reinicio automático.
 
 ## Preparar todo (una sola vez, antes de mergear)
@@ -36,7 +37,7 @@ En GitHub: *Settings → Secrets and variables → Actions → Secrets*. Los sei
 | `SERVER_SSH_KEY` | la clave privada del paso 1 |
 | `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` | cliente OAuth de Tailscale con permiso `auth_keys` y tag `tag:ci`; sirve el que ya usás si lo guardaste, y si no, se crea otro igual |
 
-Opcionales, en la pestaña *Variables*: `WEB_PORT` (por defecto 3007) y `DEPLOY_DIR` (por defecto
+Opcionales, en la pestaña *Variables*: `WEB_PORT` (por defecto 9008) y `DEPLOY_DIR` (por defecto
 `docker/proyectos/portfolio-web`, dentro de la carpeta del usuario). `DEPLOY_DIR` no puede ser la carpeta donde está
 clonado este repo, porque ahí ya hay otro `docker-compose.yml`.
 
@@ -48,7 +49,7 @@ puerto y el proxy. Antes de cargar los secretos falla y dice cuáles faltan. Des
 
 ### 4. Mirar el destino en Nginx Proxy Manager o en el túnel
 
-Tiene que apuntar a la IP del servidor y el `3007`. Si apunta a `portfolio-nextjs` por nombre, cambialo, porque ese
+Tiene que apuntar a la IP del servidor y el `9008`. Si apunta a `portfolio-nextjs` por nombre, cambialo, porque ese
 contenedor se apaga.
 
 ### 5. Publicar
@@ -57,7 +58,7 @@ Mergeá el PR. Si falta un secreto, se corta antes de tocar el servidor y el err
 *Actions → Publicar el portfolio → Run workflow*, en `main` y con el campo vacío.
 
 Desde ahí no hace falta reconstruir a mano. Si igual corrés `docker compose up` en el clon viejo, va a chocar con el
-puerto 3007.
+puerto 9008.
 
 ## Volver atrás
 

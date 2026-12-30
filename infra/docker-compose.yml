@@ -8,7 +8,7 @@ services:
     image: ${WEB_IMAGE:-ghcr.io/bdkx16/portfolio}:${IMAGE_TAG:?corré publicar.sh}
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-3007}:3000"
+      - "${WEB_PORT:-9008}:3000"
     environment:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0

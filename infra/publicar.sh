@@ -19,7 +19,7 @@ nueva=${1:?Falta la versión: un commit, «anterior» o «viejo»}
 actual=$(leer IMAGE_TAG)
 previa=$(leer ANTERIOR)
 puerto_actual=$(leer WEB_PORT)
-puerto=${WEB_PORT:-${puerto_actual:-3007}}
+puerto=${WEB_PORT:-${puerto_actual:-9008}}
 unset WEB_PORT IMAGE_TAG # que mande siempre el .env
 
 # El contenedor viejo usa el mismo puerto. Al frenarlo se le saca el reinicio automático, para que no
@@ -52,6 +52,12 @@ fi
 if [ "$nueva" = anterior ]; then
   [ -n "$previa" ] || { echo "Todavía no hay una versión anterior. Para el sitio de antes: bash publicar.sh viejo"; exit 1; }
   nueva=$previa
+fi
+
+# El proxy manda las visitas al puerto del sitio viejo: si acá hay otro, se publicaría donde nadie mira
+if andando "$viejo" && ! docker port "$viejo" | grep -q ":$puerto\$"; then
+  echo "$viejo no usa el puerto $puerto. Cargá el puerto correcto en WEB_PORT. No se cambió nada."
+  exit 1
 fi
 
 # 1. Bajar la imagen con el sitio actual andando
