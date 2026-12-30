@@ -29,16 +29,20 @@ const projects = [
     title: "CONFI",
     featured: true,
     description:
-      "My own product: a real-time platform to monitor and automate equipment, from the ESP32 device to the web panel. The new UX answers three questions at a glance: is everything fine, what is the system doing, and what needs me. Designed for growing spaces and industrial ovens.",
+      "My own product: a real-time platform to monitor and automate equipment, from the ESP32 device to the web panel. The new UX answers three questions at a glance: is everything fine, what is the system doing, and what needs me. Designed for industrial ovens and growing spaces.",
     detailedDescription:
-      "CONFI connects ESP32 devices, with their own C++ firmware, to a cloud platform over MQTT. Readings reach a Node.js API and a React panel live, and Node-RED runs the automation rules. The new UX is organized around the space each person takes care of instead of the device: readings are explained in plain words next to their ideal range, what needs attention comes first, and every use has its own view. Growing spaces show climate, light and irrigation. Ovens show the live temperature and its curve.",
-    image: "/Confi-panel-simple.jpg",
+      "CONFI connects ESP32 devices, with their own C++ firmware, to a cloud platform over MQTT. Readings reach a Node.js API and a React panel live, and Node-RED runs the automation rules. The new UX is organized around the space each person takes care of instead of the device: readings are explained in plain words next to their ideal range, what needs attention comes first, and every use has its own view. Ovens show the live temperature and its curve. Growing spaces show climate, light and irrigation.",
+    image: "/Confi-hornos.jpg",
     images: [
+      "/Confi-hornos.jpg",
+      "/Confi-hornos-celular.jpg",
       "/Confi-panel-simple.jpg",
       "/Confi-panel-avanzado.jpg",
       "/Confi-elegir-panel.jpg",
     ],
     captions: [
+      "Oven view on desktop. UX design with sample data.",
+      "Oven view on mobile: on track, no data, and back after a power cut. UX design with sample data.",
       "Simple grow panel. UX design with sample data, in development.",
       "Advanced grow panel. UX design with sample data, in development.",
       "Guided setup: let Confi run it, or run it yourself. UX design with sample data, in development.",
@@ -60,7 +64,7 @@ const projects = [
     features: [
       "Live readings over MQTT, shown next to their ideal range",
       "Home screen that puts first what needs attention",
-      "Dedicated views for growing spaces and ovens",
+      "Dedicated views for ovens and growing spaces",
       "Lights, fans and pumps on schedules, cycles or PID control",
       "Automation rules with Node-RED",
       "Alerts and historical charts",
